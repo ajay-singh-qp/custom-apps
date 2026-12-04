@@ -62,7 +62,12 @@ export const AppShell: React.FC<IAppShellProps> = ({ children, user }) => (
           categories={[]}
           user={user ? toHeaderAccount(user) : undefined}
           onLogout={user ? handleLogout : undefined}
-        />
+        >
+          {/* Theme toggle rendered into the header's center area */}
+          <div className="app-theme-toggle" data-testid="theme-toggle">
+            <ThemeToggle />
+          </div>
+        </WuAppHeader>
         <div className={classes.appLayoutBody}>
           <WuSidebar
             Sidebar={<SidebarNav />}
@@ -73,6 +78,43 @@ export const AppShell: React.FC<IAppShellProps> = ({ children, user }) => (
         </div>
         <WuFooter className={classes.appLayoutFooter}>{FOOTER_TEXT}</WuFooter>
       </div>
-    )}
-  </LogoutForm>
+      )}
+    </LogoutForm>
 );
+
+// Client-only theme toggle component. Keeps state in localStorage and respects
+// prefers-color-scheme when no explicit preference is saved.
+function ThemeToggle() {
+  const [theme, setTheme] = React.useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    try {
+      const stored = window.localStorage.getItem("theme");
+      if (stored === "light" || stored === "dark") return stored;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch (_e) {
+      return "light";
+    }
+  });
+
+  React.useEffect(() => {
+    try {
+      if (theme === "dark") document.documentElement.classList.add("dark");
+      else document.documentElement.classList.remove("dark");
+      window.localStorage.setItem("theme", theme);
+    } catch (_e) {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggle = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+
+  return (
+    <button
+      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      title={theme === "dark" ? "Light mode" : "Dark mode"}
+      onClick={toggle}
+    >
+      {theme === "dark" ? "☀️" : "🌙"}
+    </button>
+  );
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import "@npm-questionpro/wick-ui-icon/dist/wu-icon.css";
 import "@npm-questionpro/wick-ui-lib/dist/style.css";
+import "./globals.css";
 
 import { ClientAppShell } from "./_components/ClientAppShell";
 import { resolveShellUser } from "@/lib/oauth/shell-user";
