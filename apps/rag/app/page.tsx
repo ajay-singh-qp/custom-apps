@@ -5,6 +5,7 @@ export default function Home() {
       <p>
         Edit <code>app/page.tsx</code> and push to deploy.
       </p>
+      <p>Samarth Patil</p>
     </>
   );
 }
