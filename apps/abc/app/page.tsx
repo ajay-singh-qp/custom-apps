@@ -3,6 +3,7 @@ import { count, sql } from "drizzle-orm";
 import { db } from "../db";
 import { posts } from "../db/schema";
 import { DbProbeResult, IDbProbe } from "./_components/DbProbeResult";
+import Ball from "./_components/Ball";
 
 // Opt out of Next.js static prerendering. Without this the page is
 // rendered at `next build` time inside the Docker builder — where the
@@ -45,11 +46,19 @@ export default async function Home() {
   return (
     <>
       <h1>Welcome to your Custom App</h1>
+      <blockquote>
+        <p>
+          "In the beginning God created the heavens and the earth." — Genesis 1:1
+        </p>
+      </blockquote>
       <p>
         Edit <code>app/page.tsx</code> and push to deploy.
       </p>
       <h2>Database connection</h2>
       <DbProbeResult probe={probe} />
+
+      <h2>3D Ball</h2>
+      <Ball />
     </>
   );
 }
