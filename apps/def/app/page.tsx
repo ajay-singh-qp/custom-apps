@@ -3,6 +3,7 @@ import { count, sql } from "drizzle-orm";
 import { db } from "../db";
 import { posts } from "../db/schema";
 import { DbProbeResult, IDbProbe } from "./_components/DbProbeResult";
+import ThreeCube from "./_components/ThreeCube";
 
 // Opt out of Next.js static prerendering. Without this the page is
 // rendered at `next build` time inside the Docker builder — where the
@@ -50,6 +51,9 @@ export default async function Home() {
       </p>
       <h2>Database connection</h2>
       <DbProbeResult probe={probe} />
+      <h2>3D Preview</h2>
+      {/* client-side Three.js cube */}
+      <ThreeCube />
     </>
   );
 }
