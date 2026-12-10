@@ -1,5 +1,6 @@
 import type { IOauthUser } from "@npm-questionpro/questionpro-global-oauth";
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 
 import { AppShell } from "../../app/_components/AppShell";
 
