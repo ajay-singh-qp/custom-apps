@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
 
 import { DbProbeResult } from "../../app/_components/DbProbeResult";
 
 describe("DbProbeResult", () => {
-  test("renders connected state with database name and post count", () => {
+  test("renders connected state with database name and todo count", () => {
     render(
       <DbProbeResult
         probe={{
@@ -11,7 +12,7 @@ describe("DbProbeResult", () => {
           database: "mydb",
           serverTime: "2026-01-01T00:00:00.000Z",
           postgresVersion: "PostgreSQL 17.0",
-          postCount: 3,
+          todoCount: 3,
         }}
       />,
     );
@@ -41,7 +42,7 @@ describe("DbProbeResult", () => {
           database: "mydb",
           serverTime: "2026-01-01T00:00:00.000Z",
           postgresVersion: "PostgreSQL 17.0",
-          postCount: 0,
+          todoCount: 0,
         }}
       />,
     );
@@ -60,7 +61,7 @@ describe("DbProbeResult", () => {
     expect(screen.queryByText(/Connected to/)).not.toBeInTheDocument();
   });
 
-  test("renders zero post count", () => {
+  test("renders zero todo count", () => {
     render(
       <DbProbeResult
         probe={{
@@ -68,7 +69,7 @@ describe("DbProbeResult", () => {
           database: "testdb",
           serverTime: "2026-01-01T00:00:00.000Z",
           postgresVersion: "PostgreSQL 17.0",
-          postCount: 0,
+          todoCount: 0,
         }}
       />,
     );

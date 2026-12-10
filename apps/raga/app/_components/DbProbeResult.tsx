@@ -5,7 +5,7 @@ interface IDbProbeSuccess {
   database: string;
   serverTime: string;
   postgresVersion: string;
-  postCount: number;
+  todoCount: number;
 }
 
 interface IDbProbeFailure {
@@ -23,7 +23,7 @@ export function DbProbeResult({ probe }: { probe: IDbProbe }) {
           <p>✓ Connected to {probe.database}.</p>
           <p>Server time: {probe.serverTime}</p>
           <p>Postgres version: {probe.postgresVersion}</p>
-          <p>Posts: {probe.postCount} rows</p>
+          <p>Todos: {probe.todoCount} rows</p>
         </div>
       ) : (
         <div style={{ color: "#b8281a" }}>

@@ -1,8 +1,9 @@
 import { count, sql } from "drizzle-orm";
 
 import { db } from "../db";
-import { posts } from "../db/schema";
+import { todos } from "../db/schema";
 import { DbProbeResult, IDbProbe } from "./_components/DbProbeResult";
+import { TodoList } from "./_components/TodoList";
 
 // Opt out of Next.js static prerendering. Without this the page is
 // rendered at `next build` time inside the Docker builder — where the
@@ -22,15 +23,15 @@ async function probeDb(): Promise<IDbProbe> {
       sql`SELECT current_database() AS db, NOW() AS ts, version() AS pg_version`,
     );
     const meta = result.rows[0];
-    const [{ value: postCount }] = await db
+    const [{ value: todoCount }] = await db
       .select({ value: count() })
-      .from(posts);
+      .from(todos);
     return {
       ok: true,
       database: meta.db,
       serverTime: new Date(meta.ts).toISOString(),
       postgresVersion: meta.pg_version,
-      postCount,
+      todoCount,
     };
   } catch (err) {
     return {
@@ -50,6 +51,8 @@ export default async function Home() {
       </p>
       <h2>Database connection</h2>
       <DbProbeResult probe={probe} />
+      <h2>Todo Manager</h2>
+      <TodoList />
     </>
   );
 }

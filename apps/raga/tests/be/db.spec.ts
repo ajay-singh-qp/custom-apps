@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { GenericContainer, StartedTestContainer, Wait } from "testcontainers";
 
 import * as schema from "../../db/schema";
-import { posts } from "../../db/schema";
+import { todos } from "../../db/schema";
 
 type ISchema = typeof schema;
 
@@ -54,36 +54,36 @@ describe("Drizzle migrations", () => {
     expect(pool).toBeDefined();
   });
 
-  test("posts table exists and is empty after a fresh migration", async () => {
-    const [{ value }] = await db.select({ value: count() }).from(posts);
+  test("todos table exists and is empty after a fresh migration", async () => {
+    const [{ value }] = await db.select({ value: count() }).from(todos);
     expect(value).toBe(0);
   });
 });
 
-describe("posts table", () => {
+describe("todos table", () => {
   test("accepts inserts and the count reflects inserted rows", async () => {
-    await db.insert(posts).values({ title: "Hello", body: "World" });
-    const [{ value }] = await db.select({ value: count() }).from(posts);
+    await db.insert(todos).values({ title: "Hello" });
+    const [{ value }] = await db.select({ value: count() }).from(todos);
     expect(value).toBe(1);
   });
 
   test("inserted row has an auto-generated id and createdAt timestamp", async () => {
     const [row] = await db
-      .insert(posts)
-      .values({ title: "Title", body: "Body" })
+      .insert(todos)
+      .values({ title: "Test Todo" })
       .returning();
     expect(typeof row.id).toBe("number");
     expect(row.id).toBeGreaterThan(0);
     expect(row.createdAt).toBeInstanceOf(Date);
   });
 
-  test("title and body are stored and retrieved correctly", async () => {
+  test("title is stored and retrieved correctly", async () => {
     const [row] = await db
-      .insert(posts)
-      .values({ title: "My Title", body: "My Body" })
+      .insert(todos)
+      .values({ title: "My Todo" })
       .returning();
-    expect(row.title).toBe("My Title");
-    expect(row.body).toBe("My Body");
+    expect(row.title).toBe("My Todo");
+    expect(row.completed).toBe(false);
   });
 });
 

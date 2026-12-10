@@ -1,11 +1,14 @@
-import { bigserial, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, bigserial, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-// Replace this table with your own schema.
-export const posts = pgTable("posts", {
+export const todos = pgTable("todos", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   title: text("title").notNull(),
-  body: text("body").notNull(),
+  description: text("description"),
+  completed: boolean("completed").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });
