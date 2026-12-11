@@ -25,18 +25,20 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth_unauthorized', handleUnauthorized);
   }, []);
 
-  // QuestionPro OAuth: trade the session cookie for the app JWT. 403 = signed
-  // in to QuestionPro but no ClientPulse account.
+  // QuestionPro OAuth: trade the session cookie for the app JWT. 404 = OAuth
+  // is off (password login). Middleware already redirects to QuestionPro when
+  // there is no session, so only a 403 (no ClientPulse account) lands here.
   const oauthSignIn = async () => {
     try {
       const res = await fetch('/api/auth/session');
-      if (res.status === 401) return;
+      if (res.status === 404 || res.status === 401) return;
       const data = await res.json();
       if (!res.ok) {
         setOauthError(data.detail || 'Sign-in failed');
         return;
       }
       localStorage.setItem('auth_token', data.access_token);
+      localStorage.setItem('oauth_mode', '1');
       await checkAuth();
     } catch (err) {
       console.error('OAuth sign-in failed', err);
@@ -63,7 +65,10 @@ export function AuthProvider({ children }) {
     setUser(null);
     setIsAuthenticated(false);
     // OAuth: also end the session cookie, else middleware signs straight back in.
-    if (typeof window !== 'undefined') window.location.href = '/api/logout';
+    if (typeof window !== 'undefined' && localStorage.getItem('oauth_mode')) {
+      localStorage.removeItem('oauth_mode');
+      window.location.href = '/api/logout';
+    }
   };
 
   const updateUser = (updatedFields) => {
