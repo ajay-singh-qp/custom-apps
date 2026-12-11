@@ -1,0 +1,387 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/clientpulse.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id              Int      @id @default(autoincrement())
+  email           String   @unique
+  name            String
+  credential_hash String
+  role            String   @default("CSM")
+  region          String?
+  manager_id      Int?
+
+  manager      User?         @relation("TeamManagement", fields: [manager_id], references: [id])
+  team_members User[]        @relation("TeamManagement")
+  clients      Client[]      @relation("CsmClients")
+  am_clients   Client[]      @relation("AmClients")
+  admin_logs   AdminLog[]
+  escalations  Escalation[]  @relation("EscalationCreator")
+  assigned_esc Escalation[]  @relation("EscalationAssignee")
+  esc_comments EscalationComment[]
+  esc_history  EscalationHistory[]
+
+  @@map("users")
+}
+
+model Client {
+  id                      Int       @id @default(autoincrement())
+  name                    String
+  industry                String?
+  description             String?
+  main_contact_name       String?
+  main_contact_email      String?
+  main_contact_phone      String?
+  secondary_contact_name  String?
+  secondary_contact_email String?
+  contract_value          Float?
+  contract_start          DateTime?
+  renewal_date            DateTime?
+  renewal_status          String?   @default("Active")
+  license_type            String?
+  licensed_users          Int?      @default(0)
+  active_users            Int       @default(0)
+  status                  String    @default("Active")
+  overview                String?
+  next_action             String?
+  next_action_due         DateTime?
+  manual_health_score     Int?
+  manual_risk_override    String?
+  manual_risk_reason      String?
+  logo_color              String?
+  logo_url                String?
+  interested_features     String?
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @default(now())
+  csm_assigned_at         DateTime?
+  last_synced_at          DateTime?
+  last_manual_edit_at     DateTime?
+  is_manually_locked      Boolean   @default(false)
+  sentiment_score         Float?
+  ai_summary              String?
+  ai_features_used        String?
+  ai_pain_points          String?
+  external_id             String?
+  csm_id                  Int?
+  am_id                   Int?
+  region                  String?
+  account_executive       String?
+  billing_period          String?
+  product_use_case        String?
+  account_type            String?
+  portfolio               String?
+  audience_markup         Float?
+  quick_sample            String?
+  onboarding_meeting_link String?
+  onboarding_description  String?
+  last_qbr_date           DateTime?
+  next_qbr_date           DateTime?
+  qbr_status              String?
+  previous_health_score   Int?
+  survey_last_launched_date DateTime?
+  trend                   String?
+  confidence              String?
+  positive_signals        String?
+  risk_signals            String?
+  issue_status            String?
+  risk_level              String?
+  monthly_checkin_done    Boolean   @default(false)
+  monthly_checkin_month   Int?
+  renewal_status_changed_at DateTime?
+
+  csm             User?              @relation("CsmClients", fields: [csm_id], references: [id])
+  am              User?              @relation("AmClients", fields: [am_id], references: [id])
+  projects        Project[]
+  communications  Communication[]
+  notes           Note[]
+  timeline_events TimelineEvent[]
+  alerts          Alert[]
+  users           ClientUser[]
+  tickets         Ticket[]
+  checkpoints     Checkpoint[]
+  health_histories HealthHistory[]
+  deals           Deal[]
+  escalations     Escalation[]
+
+  @@map("clients")
+}
+
+model Project {
+  id                 Int       @id @default(autoincrement())
+  client_id          Int
+  name               String
+  description        String?
+  owner              String?
+  status             String    @default("Planned")
+  start_date         DateTime?
+  target_date        DateTime?
+  progress           Int       @default(0)
+  responses_count    Int       @default(0)
+  last_response_date DateTime?
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("projects")
+}
+
+model Communication {
+  id                  Int      @id @default(autoincrement())
+  client_id           Int
+  date                DateTime
+  type                String
+  summary             String
+  follow_up_required  Boolean  @default(false)
+  follow_up_completed Boolean  @default(false)
+  features_of_interest String?
+  created_at          DateTime @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("communications")
+}
+
+model Note {
+  id         Int      @id @default(autoincrement())
+  client_id  Int
+  content    String
+  tags       String?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("notes")
+}
+
+model TimelineEvent {
+  id            Int       @id @default(autoincrement())
+  client_id     Int
+  event_date    DateTime
+  title         String
+  description   String?
+  event_type    String?
+  remind_me     Boolean   @default(false)
+  reminder_date DateTime?
+  created_at    DateTime  @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("timeline_events")
+}
+
+model Checkpoint {
+  id                 Int       @id @default(autoincrement())
+  client_id          Int
+  type               String
+  name               String
+  status             String    @default("Pending")
+  date               DateTime?
+  description        String?
+  meeting_link       String?
+  deck_shared        Boolean   @default(false)
+  is_major_milestone Boolean   @default(false)
+  order_index        Int       @default(0)
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("checkpoints")
+}
+
+model Ticket {
+  id                 Int       @id @default(autoincrement())
+  client_id          Int
+  external_id        String?
+  title              String
+  description        String?
+  status             String    @default("Open")
+  priority           String    @default("Medium")
+  ticket_type        String    @default("Bug")
+  client_reply       String?
+  eta                DateTime?
+  reminder_enabled   Boolean   @default(true)
+  is_manually_edited Boolean   @default(false)
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("tickets")
+}
+
+model Deal {
+  id                    Int       @id @default(autoincrement())
+  client_id             Int
+  name                  String
+  description           String?
+  outcome               String    @default("Open")
+  reason                String?
+  owner                 String?
+  deal_type             String?
+  project_type          String?
+  addon_type            String?
+  number_of_respondents String?
+  amount                Float?    @default(0.0)
+  start_date            DateTime?
+  delivery_date         DateTime?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("deals")
+}
+
+model Alert {
+  id           Int       @id @default(autoincrement())
+  client_id    Int?
+  alert_type   String
+  severity     String
+  title        String
+  message      String?
+  is_read      Boolean   @default(false)
+  is_archived  Boolean   @default(false)
+  is_snoozed   Boolean   @default(false)
+  snooze_until DateTime?
+  created_at   DateTime  @default(now())
+
+  client Client? @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("alerts")
+}
+
+model ClientUser {
+  id                   Int       @id @default(autoincrement())
+  client_id            Int
+  name                 String
+  email                String?
+  role                 String?
+  description          String?
+  gender               String?   @default("N/A")
+  external_id          String?
+  status               String    @default("Active")
+  last_contact_channel String?
+  last_contact_date    DateTime?
+  created_at           DateTime  @default(now())
+  updated_at           DateTime  @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("client_users")
+}
+
+model HealthHistory {
+  id         Int      @id @default(autoincrement())
+  client_id  Int
+  score      Int
+  reason     String?
+  date       DateTime
+  created_at DateTime @default(now())
+
+  client Client @relation(fields: [client_id], references: [id], onDelete: Cascade)
+
+  @@map("health_history")
+}
+
+model Escalation {
+  id                         Int       @id @default(autoincrement())
+  client_id                  Int
+  title                      String
+  reason                     String
+  severity                   String
+  status                     String    @default("Pending TL Review")
+  current_level              String    @default("Team Lead")
+  created_by_id              Int
+  assigned_to_id             Int?
+  tl_notes                   String?
+  management_notes           String?
+  resolution_notes           String?
+  created_at                 DateTime  @default(now())
+  escalated_to_management_at DateTime?
+  resolved_at                DateTime?
+  updated_at                 DateTime  @default(now())
+
+  client       Client             @relation(fields: [client_id], references: [id], onDelete: Cascade)
+  created_by   User               @relation("EscalationCreator", fields: [created_by_id], references: [id])
+  assigned_to  User?              @relation("EscalationAssignee", fields: [assigned_to_id], references: [id])
+  comments     EscalationComment[]
+  edit_history EscalationHistory[]
+
+  @@map("escalations")
+}
+
+model EscalationComment {
+  id            Int      @id @default(autoincrement())
+  escalation_id Int
+  user_id       Int
+  message       String
+  created_at    DateTime @default(now())
+
+  escalation Escalation @relation(fields: [escalation_id], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [user_id], references: [id])
+
+  @@map("escalation_comments")
+}
+
+model EscalationHistory {
+  id            Int      @id @default(autoincrement())
+  escalation_id Int
+  user_id       Int
+  field_name    String
+  old_value     String?
+  new_value     String?
+  created_at    DateTime @default(now())
+
+  escalation Escalation @relation(fields: [escalation_id], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [user_id], references: [id])
+
+  @@map("escalation_history")
+}
+
+model ProductUpdate {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  category    String   @default("Feature")
+  created_at  DateTime @default(now())
+
+  deliveries ClientUpdateDelivery[]
+
+  @@map("product_updates")
+}
+
+model ClientUpdateDelivery {
+  id                Int       @id @default(autoincrement())
+  client_id         Int
+  product_update_id Int
+  sent_at           DateTime  @default(now())
+  acknowledged_at   DateTime?
+  created_at        DateTime  @default(now())
+
+  product_update ProductUpdate @relation(fields: [product_update_id], references: [id], onDelete: Cascade)
+
+  @@map("client_update_deliveries")
+}
+
+model AdminLog {
+  id             Int      @id @default(autoincrement())
+  user_id        Int
+  action_type    String
+  entity_type    String
+  entity_id      Int
+  previous_value String?
+  new_value      String?
+  timestamp      DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+
+  @@map("admin_logs")
+}

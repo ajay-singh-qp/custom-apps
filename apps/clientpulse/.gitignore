@@ -1,0 +1,13 @@
+node_modules
+.next
+.next-dev
+.env
+.env*.local
+.hubspot_auth
+.mcp_auth
+data/.hubspot_auth
+data/.mcp_auth
+data/backups
+data/pg_live_state.json
+next-env.d.ts
+data/seed_data.json
