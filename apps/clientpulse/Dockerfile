@@ -31,14 +31,12 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# 1GB container limit
+ENV NODE_OPTIONS="--max-old-space-size=768"
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
-# migrate.js runs as a one-off container before each deploy. Next's standalone
-# trace only keeps the drizzle-orm files the server imports (not the
-# migrator), so ship the whole package; pg is already traced via db/index.ts.
-COPY --from=builder --chown=node:node /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
-COPY --from=builder --chown=node:node /app/drizzle/migrations ./drizzle/migrations
+# migrate.js runs as a one-off container before each deploy (no-op).
 COPY --from=builder --chown=node:node /app/migrate.js ./migrate.js
 USER node
 EXPOSE 3000
