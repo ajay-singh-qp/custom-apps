@@ -8,13 +8,14 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [oauthError, setOauthError] = useState(null);
 
   useEffect(() => {
     const token = (typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null);
     if (token) {
       checkAuth();
     } else {
-      setLoading(false);
+      oauthSignIn();
     }
 
     const handleUnauthorized = () => {
@@ -23,6 +24,26 @@ export function AuthProvider({ children }) {
     window.addEventListener('auth_unauthorized', handleUnauthorized);
     return () => window.removeEventListener('auth_unauthorized', handleUnauthorized);
   }, []);
+
+  // QuestionPro OAuth: trade the session cookie for the app JWT. 403 = signed
+  // in to QuestionPro but no ClientPulse account.
+  const oauthSignIn = async () => {
+    try {
+      const res = await fetch('/api/auth/session');
+      if (res.status === 401) return;
+      const data = await res.json();
+      if (!res.ok) {
+        setOauthError(data.detail || 'Sign-in failed');
+        return;
+      }
+      localStorage.setItem('auth_token', data.access_token);
+      await checkAuth();
+    } catch (err) {
+      console.error('OAuth sign-in failed', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const checkAuth = async () => {
     try {
@@ -37,32 +58,12 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (email, password) => {
-    // URLSearchParams is required by OAuth2PasswordRequestForm
-    const formData = new URLSearchParams();
-    formData.append('username', email);
-    formData.append('password', password);
-
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: 'Authentication failed' }));
-      throw new Error(error.detail || 'Authentication failed');
-    }
-
-    const data = await response.json();
-    (typeof window !== 'undefined' && localStorage.setItem('auth_token', data.access_token));
-    await checkAuth();
-  };
-
   const logout = () => {
     (typeof window !== 'undefined' && localStorage.removeItem('auth_token'));
     setUser(null);
     setIsAuthenticated(false);
+    // OAuth: also end the session cookie, else middleware signs straight back in.
+    if (typeof window !== 'undefined') window.location.href = '/api/logout';
   };
 
   const updateUser = (updatedFields) => {
@@ -76,6 +77,17 @@ export function AuthProvider({ children }) {
     await checkAuth();
   };
 
+  if (oauthError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface-900 text-white">
+        <div className="flex flex-col items-center gap-4 max-w-md text-center">
+          <p>{oauthError}</p>
+          <a href="/api/logout" className="underline">Sign out</a>
+        </div>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface-900 text-white">
@@ -88,7 +100,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, login, logout, updateUser, refreshUser }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, logout, updateUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -6,10 +6,6 @@ async function handleResponse(response) {
     if (typeof window !== 'undefined') (typeof window !== 'undefined' && localStorage.removeItem('auth_token'));
     window.dispatchEvent(new Event('auth_unauthorized'));
     
-    // Only redirect if we're not already on the login page
-    if (window.location.pathname !== '/login') {
-      window.location.href = '/login';
-    }
     throw new Error('Unauthorized');
   }
   if (!response.ok) {
