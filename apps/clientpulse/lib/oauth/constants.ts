@@ -29,5 +29,6 @@ export const PUBLIC_ROUTES: readonly string[] = [
   "/api/oauth",
   "/api/oauth/callback",
   "/api/logout",
+  "/api/auth/session",
   "/api/health",
 ];

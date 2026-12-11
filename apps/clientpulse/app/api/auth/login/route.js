@@ -1,8 +1,12 @@
 import db from '@/lib/db';
 import { verifyPassword, createToken } from '@/lib/auth';
 import { checkRateLimit } from '@/lib/security';
+import { isOauthEnabled } from '@/lib/oauth/env';
 
 export async function POST(request) {
+  if (isOauthEnabled()) {
+    return Response.json({ detail: 'Password login is disabled; use QuestionPro sign-in.' }, { status: 404 });
+  }
   const ip = request.headers.get('x-forwarded-for') || 'local';
   if (!checkRateLimit(`login_${ip}`, 20, 60000)) {
     return Response.json({ detail: 'Rate limit exceeded. Please try again later.' }, { status: 429 });
