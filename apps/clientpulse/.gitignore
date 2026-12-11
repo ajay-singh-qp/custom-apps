@@ -5,3 +5,4 @@ node_modules
 next-env.d.ts
 # Track the local dev env file so new clones get working OAuth/session defaults
 !.env.local
+.next-dev

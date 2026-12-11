@@ -22,6 +22,8 @@ FROM node:24-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Set memory limit during build to prevent build-time OOM
+ENV NODE_OPTIONS="--max-old-space-size=768"
 # Ensure `public/` exists so the runner-stage COPY doesn't fail on scaffolds
 # that don't ship one. Next.js standalone tolerates an empty public dir.
 RUN mkdir -p public && npm run build
@@ -31,15 +33,16 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# 1GB container limit: GC before the kernel OOM killer fires.
+ENV NODE_OPTIONS="--max-old-space-size=768"
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
-# migrate.js runs as a one-off container before each deploy. Next's standalone
-# trace only keeps the drizzle-orm files the server imports (not the
-# migrator), so ship the whole package; pg is already traced via db/index.ts.
-COPY --from=builder --chown=node:node /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
-COPY --from=builder --chown=node:node /app/drizzle/migrations ./drizzle/migrations
+# migrate.js runs as a one-off container before each deploy (needs only pg,
+# which the standalone trace already keeps via lib/db.js).
 COPY --from=builder --chown=node:node /app/migrate.js ./migrate.js
+# Seed data for the pg-mem fallback and `npm run db:seed`.
+COPY --from=builder --chown=node:node /app/data/seed_data.json ./data/seed_data.json
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -11,3 +11,5 @@ yarn-error.log*
 .env*.local
 tests
 scripts
+.next-dev
+data/*.db
