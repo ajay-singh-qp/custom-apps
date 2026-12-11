@@ -23,3 +23,5 @@ ClientPulse
 DEV_DOCUMENTATION.md
 MASTER_HANDOFF_DOCUMENT.md
 CONTINUE_PROMPT.txt
+.env*.local
+tests
